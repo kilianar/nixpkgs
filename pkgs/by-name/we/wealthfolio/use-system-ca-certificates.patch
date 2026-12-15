@@ -1,0 +1,14 @@
+--- a/crates/http/src/lib.rs
++++ b/crates/http/src/lib.rs
+@@ -19,9 +19,9 @@
+         .collect()
+ });
+ 
+-/// Start a client with verified TLS using only the bundled Mozilla trust roots.
++/// Start a client with verified TLS using the platform trust store.
+ pub fn client_builder() -> reqwest::ClientBuilder {
+-    reqwest::Client::builder().tls_certs_only(ROOTS.iter().cloned())
++    reqwest::Client::builder()
+ }
+ 
+ /// Construct the default application client, matching `reqwest::Client::new`.

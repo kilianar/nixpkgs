@@ -26,7 +26,7 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "wealthfolio";
     repo = "wealthfolio";
-    rev = "v${finalAttrs.version}";
+    tag = "v${finalAttrs.version}";
     hash = "sha256-GqtobbhoBJjvD4UNiY75QlkaLf3HNZzGQqtqsbacOuo=";
   };
 
@@ -72,13 +72,11 @@ stdenv.mkDerivation (finalAttrs: {
 
   env.OPENSSL_NO_VENDOR = "1";
 
-  postPatch = ''
-    # Use the system CA certificates instead of the bundled Mozilla roots.
-    substituteInPlace crates/http/src/lib.rs \
-      --replace-fail \
-        'reqwest::Client::builder().tls_certs_only(ROOTS.iter().cloned())' \
-        'reqwest::Client::builder()'
+  patches = [
+    ./use-system-ca-certificates.patch
+  ];
 
+  postPatch = ''
     jq \
       '.plugins.updater.endpoints = [ ]
       | .bundle.createUpdaterArtifacts = false' \
@@ -91,6 +89,7 @@ stdenv.mkDerivation (finalAttrs: {
   meta = {
     description = "Beautiful Private and Secure Desktop Investment Tracking Application";
     homepage = "https://wealthfolio.app/";
+    changelog = "https://github.com/wealthfolio/wealthfolio/releases/tag/${finalAttrs.src.tag}";
     license = lib.licenses.agpl3Only;
     mainProgram = "Wealthfolio";
     maintainers = with lib.maintainers; [
